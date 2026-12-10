@@ -1,5 +1,7 @@
 # Director · Afterburner
 
+以下结构仅适用于字段、版本及消费者均已确认匹配的变体；作品参数留在项目报告。本文的叙事/UI区分须服从当前输出范围，不能用阅读提取的排除项截断补丁任务。具体随附工具及支持范围看[工具索引](../../scripts/index.md)，没有对应实现时需要另行适配。
+
 ## RIFX / Afterburner
 
 RIFX 类型 FGDM 为电影、FGDC 为外置 cast；MV93 可为未保护电影的 imap/mmap 布局。

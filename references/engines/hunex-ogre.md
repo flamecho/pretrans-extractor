@@ -1,5 +1,7 @@
 # HuneX Ogre · MRG / MZX0
 
+以下结构仅适用于字段、版本及消费者均已确认匹配的变体；作品参数留在项目报告。本文的叙事/UI区分须服从当前输出范围，不能用阅读提取的排除项截断补丁任务。具体随附工具及支持范围看[工具索引](../../scripts/index.md)，没有对应实现时需要另行适配。
+
 ## MRG 与 MZX0
 
 `mrgd00` 头为六字节签名与 u16 count，目录常见四个 u16 字段 `(sector_off,offset,ssize_upper,size)`。

@@ -1,68 +1,72 @@
-# pretrans-extractor
+# Pretrans Extractor
 
-日文 VN / AVG 文本提取工具与 Agent 技能，支持 PC、PS2、PSP、PSV 和 Switch。
-输入游戏资源、解包目录或光盘镜像，输出预翻译原文及解析报告。
+**版本：2.0.0 · 独立版已停更** · [下载 ZIP](https://github.com/flamecho/pretrans-extractor/releases/download/v2.0.0/pretrans-extractor-2.0.0.zip)
 
-Python 3.10+ · [MIT 许可](LICENSE) · [版本记录](CHANGELOG.md)
+后续的文本提取功能、工具和修复将合并到 [Pretrans to Patch](https://github.com/flamecho/pretrans-to-patch)。新项目建议使用合并后的版本；本仓库保留为独立文本提取版本，供已有用户继续使用。
 
-## 使用
+## 这是做什么的
 
-作为技能使用时，将仓库安装到 Agent 的 skills 目录，目录名为 `pretrans-extractor`。入口为 [SKILL.md](SKILL.md)；提取任务指定资源路径、范围和输出目录。
+这是一个供 Codex 等 AI 助手使用的游戏文本提取技能。你提供游戏文件和提取要求，它会指导助手寻找剧本、分析格式，将文字整理出来，并说明哪些内容已提取、哪些还需要处理。
 
-直接运行工具时，从仓库根目录调用。先识别主要资源，再按格式选择实现：
+主要面向日文视觉小说和文字冒险游戏，整理了 PC、PS2、PSP、PS Vita 和 Nintendo Switch 资源的处理经验。具体游戏是否适用，需要先检查文件格式。
 
-```bash
-python scripts/identify.py game_dir
-python scripts/cpk.py game.cpk unpacked
+## 能得到什么
+
+- **便于阅读和预翻译的原文文本**：按实际显示顺序整理对白、剧情选项和叙事资料。
+- **用于后续汉化的结构化记录**：保留文字位置、姓名变量、控制码、分支和翻页关系，方便交给补丁制作流程。
+- **提取说明**：包含游戏版本、处理范围、使用方法、检查结果和未解决问题。
+
+默认处理文件中可以解析的文字，不自动识别图片或影片中的字幕。想提取菜单、帮助、系统提示等内容时，请在任务中说明；用于汉化补丁时，应明确要求检查全部可见文字。
+
+## 怎么安装
+
+在 Codex 中发送：
+
+```text
+$skill-installer 请从 GitHub 的 flamecho/pretrans-extractor 仓库安装 v2.0.0 版本。
+技能位于仓库根目录，安装名称为 pretrans-extractor。
 ```
 
-[通用脚本](scripts/index.md)保留共通工具；[作品专用脚本](scripts/works.md)只收录解包和最终文本提取入口，并标注适用作品与平台。
-按格式查找实现见[格式与脚本](scripts/by-engine.md)。入口所需解析模块集中在 `scripts/_lib/`。
+也可以下载本仓库的 ZIP，解压后让助手从整个文件夹安装。安装后按提示重新启动助手。使用其他支持技能的 AI 助手时，按该助手的安装方式操作。
 
-作品脚本须核对资源版本、路径和参数。提取完成后可运行通用品检：
+附带的 Python 工具需要 Python 3.11 或更新版本。特定格式可能用到额外工具，按需要准备即可，获取方式见[工具与依赖](references/dependencies.md)。仓库不附带游戏文件、字体或平台密钥。
 
-```bash
-python scripts/check_text.py output.txt
+## 发什么指令开始
+
+可以复制下面的示例，填入自己的信息：
+
+```text
+$pretrans-extractor
+
+请提取这个游戏的日文文本。
+
+游戏目录：填写游戏文件夹或资源文件路径
+游戏平台与版本：填写平台、版本和是否安装更新
+输出目录：填写保存位置
+
+用途：阅读和预翻译
+范围：对白、剧情选项、辞典和其他叙事资料；图片文字不处理
+姓名：优先采用游戏默认名，不能确定的地方请说明
+
+保留原始文件，记录提取进度，并报告漏项和未解决问题。
 ```
 
-字符、版式与覆盖核对见[验收](references/verification.md)。
+如果准备继续制作汉化补丁，把用途改为“用于后续汉化补丁”，并加上：“检查菜单、默认姓名和系统提示等全部可见文字，同时保留带来源位置、控制码和分支信息的结构化记录。”
 
-## 输出
+## 它大致怎么工作
 
-- 收录正文、剧情选项和叙事资料；媒体文字按提取范围处理。
-- UTF-8 BOM、LF、无空行，保留日文原文。
-- 每次点击新增文本一行；同次显示的排版换行合并，同页多次点击另保留整页合并行。
-- 姓名、动态文本和显示边界按调用关系解析，保存依据和覆盖情况。
+先确认游戏版本和提取范围，再寻找文本资源、选择合适的解析方法，处理姓名和显示顺序，最后检查输出并提供说明。已有项目会参考进度接着处理；陌生格式可能需要额外分析或编写读取工具。
 
-完整约定见[输出规范](references/output.md)、[姓名与宏](references/names-and-macros.md)和[成行](references/layout.md)。
+文件检查能发现一部分漏项、乱码和格式问题，但不能代替所有场景的实际画面检查。未确定的点击、翻页或动态文字会保留为待处理问题，不会凭语句通顺程度猜测。
 
-## 文档
+## 进一步了解
 
-| 内容 | 入口 |
-|---|---|
-| 提取流程 | [文档导航](references/index.md) |
-| 引擎与格式，包括 Unity 和光盘镜像 | [格式索引](references/engines/index.md) |
-| 字节码、记录及显示调用 | [脚本结构](references/script-structure.md) |
-| 编码、字体码表和控制序列 | [解码](references/decode.md) |
-| 外部工具及依赖 | [第三方工具](references/third-party.md) |
-| 单作产物清理 | [工作区规范](references/workspace.md#收尾与维护) |
+- [完整工作流程](references/workflow.md)
+- [输出格式与提取范围](references/output.md)
+- [已有的引擎与格式经验](references/engines/index.md)
+- [辅助工具](scripts/index.md)与[工具检查](references/testing.md)
+- [继续制作汉化补丁时需要保留的资料](references/handoff.md)
 
-引擎册保存共通结构及可识别的变体。作品参数、结果和状态保存在对应报告与工作记录中。
+## 许可证
 
-## 配置
-
-`VNTRANS_HOME` 指定工作目录，默认当前目录。部分入口另读取 `VN_OUTDIR`、`SEVENZ`、`PROD_KEYS`、`ZRIF` 或 `PSVDEC`，以脚本参数为准。
-Node.js 用于 `.cjs` 入口及内部 Tyrano parser 调用；ASAR 解包需要 `@electron/asar`。`NODE` 可指定 Node 可执行文件。
-
-以下专用解密参数从环境变量读取，值为 32 个十六进制字符（16 字节）：
-
-| 入口或内部模块 | 环境变量 |
-|---|---|
-| `handsome_updraw.py`、`_lib/handsome_bktr.py` | `VN_HANDSOME_BASE_KEY_HEX` |
-| `mist_romfs.py` | `VN_MIST_SECTION_KEY_HEX` |
-| `redbell_romfs.py` | `VN_REDBELL_SECTION_KEY_HEX` |
-| `senjyushi_extract.py` | `VN_SENJYUSHI_TITLE_KEY_HEX` |
-
-平台工具、密钥与许可证参数单独配置。
-
-发行文件由 [manifest.json](scripts/manifest.json) 明确列出；新增、待确认和中间脚本不会自动收入后续发行版。
+本仓库的原创文档和代码使用 [MIT 许可证](LICENSE)。游戏资源、译文和外部工具各自遵循原有授权。

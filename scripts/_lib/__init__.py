@@ -1,1 +1,1 @@
-"""Internal parsers used by unpacking and text extraction entrypoints."""
+"""Maintained bounded extraction helpers; optional packages are installed separately."""

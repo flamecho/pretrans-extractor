@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pretrans Extractor"
+  short_description: "Extract VN text with source records and display boundaries"
+  default_prompt: "Use $pretrans-extractor to extract the requested game text and report coverage and unresolved issues."

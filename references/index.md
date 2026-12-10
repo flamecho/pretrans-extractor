@@ -1,21 +1,18 @@
 # 文档导航
 
-已知格式查[引擎与格式索引](engines/index.md)，按签名、头布局和语法定位；未知格式读[判型](identify.md)。单作参数和状态查已有报告与工作记录。
+从[当前阶段](workflow.md)进入，只打开解决当前问题的指南。读取实现、格式变体和平台包装分别确认；作品参数与执行状态留在项目报告。
 
 | 当前需要 | 入口 |
 |---|---|
-| 收取范围与输出格式 | [输出规范](output.md) |
-| 路径、记录、清理与修订 | [工作区](workspace.md) |
-| 来源范围与格式识别 | [判型](identify.md) |
-| ISO / CHD 镜像 | [镜像](engines/images.md) |
-| PSV PFS | [PSV](platforms/psv-pfs.md) |
-| Switch NCA / BKTR | [NCA](platforms/switch-nca.md) · [BKTR](platforms/switch-bktr.md) |
-| 归档、压缩与偏移 | [归档](archives.md) |
-| 记录、指令与原生显示调用 | [脚本结构](script-structure.md) · [结构案例](script-cases.md) |
-| Unity 资源与调用 | [Unity](engines/unity.md) |
-| 编码、码表与字体 | [解码](decode.md) · [还原案例](decode-cases.md) |
-| 点击、页界、选择与排版 | [成行](layout.md) · [成行案例](layout-cases.md) · [显示案例](display-cases.md) |
-| 姓名、名札与动态模板 | [姓名与宏](names-and-macros.md) |
-| 范围闭合、字符、自检与报告 | [验收](verification.md) · [验收案例](verification-cases.md) |
-| 引擎与格式 | [引擎索引](engines/index.md) |
-| 工具用途 | [脚本索引](../scripts/index.md) |
+| 阅读提取或补丁准备 | [输出模式](output.md) |
+| 识别文本载体及有效版本 | [判型](identify.md) |
+| 归档、镜像、压缩与偏移 | [归档](archives.md) |
+| 字节码、记录、序列化和原生调用 | [脚本结构](script-structure.md) |
+| 编码、自定义字符表与字体 | [解码](decode.md) |
+| 点击、页、选择与分支 | [显示边界](layout.md) |
+| 名札、姓名槽和模板 | [姓名与宏](names-and-macros.md) |
+| 检查与报告 | [验收](verification.md) |
+| 给翻译和写回阶段的数据 | [结构化交接](handoff.md) |
+| 目录、进度与回收 | [工作区](workspace.md) |
+| 格式细节 | [引擎索引](engines/index.md) |
+| 工具与依赖 | [脚本](../scripts/index.md)、[依赖](dependencies.md) |

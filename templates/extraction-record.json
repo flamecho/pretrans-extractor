@@ -1,0 +1,39 @@
+{
+  "schema": "pretrans-extraction/1",
+  "source_sha256": "ef0a524e07664d8f9f4eb426ae3f4df8c49a3e3e37869a1fbc1a2057d0aef1da",
+  "parser_id": "synthetic-example/1",
+  "scope": [
+    "dialogue"
+  ],
+  "source_members": {
+    "sample.bin": {
+      "bytes": 6,
+      "sha256": "ef0a524e07664d8f9f4eb426ae3f4df8c49a3e3e37869a1fbc1a2057d0aef1da"
+    }
+  },
+  "records": [
+    {
+      "id": "sample.bin:0:text:0",
+      "source_member": "sample.bin",
+      "offset": 0,
+      "end": 6,
+      "raw_sha256": "ef0a524e07664d8f9f4eb426ae3f4df8c49a3e3e37869a1fbc1a2057d0aef1da",
+      "kind": "dialogue",
+      "raw_text": "SAMPLE",
+      "text": "SAMPLE",
+      "tokens": [
+        {
+          "kind": "text",
+          "value": "SAMPLE"
+        }
+      ],
+      "controls": [],
+      "branches": [],
+      "page_id": null,
+      "click_id": null,
+      "display_text": "SAMPLE",
+      "raw_bytes_hex": "53414d504c45"
+    }
+  ],
+  "example_note": "Synthetic format example only. Replace all provenance and parser fields using actual extraction evidence."
+}

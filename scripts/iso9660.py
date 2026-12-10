@@ -1,110 +1,111 @@
-#!/usr/bin/env python3
-"""iso9660.py —— 极简 ISO9660 列目录 / 抽取（无依赖，支持 PSP UMD 镜像）。
+"""Read ISO9660 primary-volume files from 2048-byte data sectors.
 
-用法:
-  python scripts/iso9660.py list  <iso> [子路径]
-  python scripts/iso9660.py extract <iso> <outdir> [路径前缀 ...]
+Usage: iso9660.py image.iso [--extract MEMBER --output NEW_FILE]
+Reject multi-extent/interleaved files. No Joliet, Rock Ridge, UDF or CUE support.
 """
-import os
+import argparse
+import json
+from pathlib import Path
 import struct
-import sys
 
-SEC = 2048
+from _lib.safeio import preflight_targets, write_new
+
+SECTOR = 2048
+
+
+def _dual(raw, little, big, fmt):
+    left = struct.unpack_from("<"+fmt, raw, little)[0]
+    right = struct.unpack_from(">"+fmt, raw, big)[0]
+    if left != right:
+        raise ValueError("ISO endian mirrors differ")
+    return left
+
+
+def parse_record(raw):
+    if len(raw) < 34 or raw[0] != len(raw) or 33+raw[32] > len(raw):
+        raise ValueError("Malformed ISO directory record")
+    if raw[1] or raw[26] or raw[27] or raw[25] & 128:
+        raise ValueError("Unsupported ISO extended/interleaved/multi-extent record")
+    return {"offset": _dual(raw, 2, 6, "I")*SECTOR,
+            "bytes": _dual(raw, 10, 14, "I"), "flags": raw[25],
+            "name": raw[33:33+raw[32]]}
 
 
 class ISO:
     def __init__(self, path):
-        self.f = open(path, 'rb')
-        vd = self.read_sector(16)
-        if vd[1:6] != b'CD001':
-            raise SystemExit('not ISO9660')
-        self.root = self.parse_record(vd[156:156 + vd[156]])
+        self.path = Path(path)
+        self.size = self.path.stat().st_size
+        with self.path.open("rb") as stream:
+            stream.seek(16*SECTOR)
+            descriptor = stream.read(SECTOR)
+        if len(descriptor) != SECTOR or descriptor[:7] != b"\x01CD001\x01":
+            raise ValueError("ISO primary volume descriptor required at sector 16")
+        if _dual(descriptor, 128, 130, "H") != SECTOR:
+            raise ValueError("Unsupported ISO logical block size")
+        self.root = parse_record(descriptor[156:156+descriptor[156]])
 
-    def read_sector(self, lba, count=1):
-        self.f.seek(lba * SEC)
-        return self.f.read(SEC * count)
+    def read_file(self, record):
+        offset, size = record["offset"], record["bytes"]
+        if not 0 <= offset <= offset+size <= self.size:
+            raise ValueError("ISO member extent outside image")
+        with self.path.open("rb") as stream:
+            stream.seek(offset)
+            return stream.read(size)
 
-    @staticmethod
-    def parse_record(r):
-        nlen = r[32]
-        name = r[33:33 + nlen]
-        return {
-            'lba': struct.unpack_from('<I', r, 2)[0],
-            'size': struct.unpack_from('<I', r, 10)[0],
-            'flags': r[25],
-            'name': name,
-        }
-
-    def entries(self, rec):
-        data = self.read_sector(rec['lba'], (rec['size'] + SEC - 1) // SEC)[:rec['size']]
-        i = 0
-        out = []
-        while i < len(data):
-            ln = data[i]
-            if ln == 0:
-                i = (i // SEC + 1) * SEC
-                continue
-            if i + ln > len(data):
-                break
-            r = self.parse_record(data[i:i + ln])
-            i += ln
-            if r['name'] in (b'\x00', b'\x01'):
-                continue
-            r['name'] = r['name'].decode('latin1').split(';')[0]
-            out.append(r)
-        return out
-
-    def walk(self, rec=None, prefix=''):
-        rec = rec or self.root
-        for e in self.entries(rec):
-            p = prefix + e['name']
-            if e['flags'] & 2:
-                yield from self.walk(e, p + '/')
-            else:
-                yield p, e
-
-    def find(self, path):
-        path = path.strip('/').lower()
-        for p, e in self.walk():
-            if p.lower().strip('/') == path:
-                return e
-        return None
-
-    def read_file(self, e):
-        self.f.seek(e['lba'] * SEC)
-        return self.f.read(e['size'])
+    def walk(self):
+        stack = [("", self.root)]
+        visited = set()
+        paths = set()
+        while stack:
+            prefix, directory = stack.pop()
+            extent = (directory["offset"], directory["bytes"])
+            if extent in visited:
+                raise ValueError("Cyclic or repeated ISO directory")
+            visited.add(extent)
+            data = self.read_file(directory)
+            position = 0
+            while position < len(data):
+                length = data[position]
+                if not length:
+                    position = (position//SECTOR+1)*SECTOR
+                    continue
+                if position+length > len(data) or position//SECTOR != (position+length-1)//SECTOR:
+                    raise ValueError("ISO record crosses directory/sector extent")
+                record = parse_record(data[position:position+length])
+                position += length
+                if record["name"] in (b"\0", b"\x01"):
+                    continue
+                name = record["name"].decode("ascii", "strict").split(";", 1)[0]
+                if name in ("", ".", "..") or "/" in name or "\\" in name:
+                    raise ValueError("Invalid primary-volume file identifier")
+                path = prefix+name
+                if path in paths:
+                    raise ValueError("Duplicate ISO path")
+                paths.add(path)
+                if record["flags"] & 2:
+                    stack.append((path+"/", record))
+                else:
+                    yield path, record
 
 
 def main():
-    if len(sys.argv) < 3:
-        print(__doc__)
-        return
-    cmd, iso_path = sys.argv[1], sys.argv[2]
-    iso = ISO(iso_path)
-    if cmd == 'list':
-        sub = sys.argv[3].strip('/').lower() if len(sys.argv) > 3 else ''
-        for p, e in iso.walk():
-            if sub and not p.lower().startswith(sub):
-                continue
-            print('%12d  %s' % (e['size'], p))
-    elif cmd == 'extract':
-        outdir = sys.argv[3]
-        prefixes = [p.strip('/').lower() for p in sys.argv[4:]]
-        n = 0
-        for p, e in iso.walk():
-            low = p.lower()
-            if prefixes and not any(low == x or low.startswith(x + '/') for x in prefixes):
-                continue
-            dst = os.path.join(outdir, p)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            with open(dst, 'wb') as w:
-                w.write(iso.read_file(e))
-            n += 1
-            print('%12d  %s' % (e['size'], p))
-        print('extracted', n)
-    else:
-        print(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image", type=Path)
+    parser.add_argument("--extract")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    iso = ISO(args.image)
+    rows = list(iso.walk())
+    if bool(args.extract) != bool(args.output):
+        parser.error("--extract and --output must be supplied together")
+    if args.extract:
+        selected = [record for name, record in rows if name == args.extract]
+        if len(selected) != 1:
+            raise ValueError("Exact ISO member not found")
+        output = preflight_targets([args.output], [args.image])[0]
+        write_new(output, iso.read_file(selected[0]))
+    print(json.dumps([{"path": name, "offset": record["offset"], "bytes": record["bytes"]} for name, record in rows], indent=2))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

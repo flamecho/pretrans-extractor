@@ -1,5 +1,7 @@
 # MNP · ARC! / MMA
 
+以下结构仅适用于字段、版本及消费者均已确认匹配的变体；作品参数留在项目报告。本文的叙事/UI区分须服从当前输出范围，不能用阅读提取的排除项截断补丁任务。具体随附工具及支持范围看[工具索引](../../scripts/index.md)，没有对应实现时需要另行适配。
+
 ## ARC! / MMA
 
 ARC! 头提供 index_off、entry_size、版本和 count；常见二十字节条目为 `{offset,usize,csize,HeaderSize,Flags}`。

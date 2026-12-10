@@ -1,5 +1,7 @@
 # Koei · PACK
 
+以下结构仅适用于字段、版本及消费者均已确认匹配的变体；作品参数留在项目报告。本文的叙事/UI区分须服从当前输出范围，不能用阅读提取的排除项截断补丁任务。具体随附工具及支持范围看[工具索引](../../scripts/index.md)，没有对应实现时需要另行适配。
+
 ## PACK 头
 
 `PACK + u32 nameLen + name[nameLen]` 后为八个 u32：A、B、dataOff、dataSize、flag、count、recSize、reserved。

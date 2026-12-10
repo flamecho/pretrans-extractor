@@ -1,25 +1,59 @@
 ---
 name: pretrans-extractor
 description: >
-  从 PC、PS2、PSP、PSV、Switch 日文 VN / AVG 资源提取正文、选项和叙事资料，
-  解析字节码、编码及显示边界，生成 LunaTranslator 预翻译原文与解析报告。
+  Extract Japanese VN/AVG dialogue, choices and requested visible text from
+  supplied PC, PS2, PSP, Vita or Switch resources. Analyze containers, bytecode,
+  native display calls, encodings, names and click/page boundaries; deliver
+  reading/pretranslation text or a source-preserving patch handoff.
+metadata:
+  version: "2.0.0"
 ---
 
-# 游戏文本提取
+# Pretrans Extractor
 
-1. 查已有提取器、报告和作品记录，沿用已确认的[范围](references/output.md)、姓名值与参数，接续未完成步骤。
-2. 按签名、容器、头布局和命令语法查[引擎与格式索引](references/engines/index.md)，复用匹配的解析与显示策略；未知格式再[判型](references/identify.md)，变化处核对读取实现与显示调用。
-3. 按[交付自检](references/verification.md#交付自检)核对输出并保存报告；输入与处理未变的通过记录直接复用。
+Standalone version 2.0.0 is the final release. Further extraction development
+continues in Pretrans to Patch. Keep this skill usable for extraction-only tasks;
+do not require a second skill merely to complete its documented output.
 
-共通流程见[文档导航](references/index.md)。引擎册只存格式知识；单作参数、结果和状态留在已有报告与工作记录。
+## Start at the unfinished stage
 
-| 当前需要 | 入口 |
+1. Recover source/version identity, requested scope, output location, latest
+   report and accepted evidence. Select a mode in [output](references/output.md).
+2. Follow only the current row of [workflow](references/workflow.md). Identify
+   actual signatures and reader contracts before selecting an [engine guide](references/engines/index.md).
+3. Retain source selectors, raw identity and typed controls while parsing. Build
+   reading text as a derived view; a name-expanded TXT is not a patch source.
+4. Check [coverage and boundaries](references/verification.md), deliver the
+   requested result and report unresolved limits. Cleanup follows the user's
+   authorization and project acceptance conditions, not an automatic deletion.
+
+## Essential constraints
+
+- The user's requested text scope wins. A narrative-only reading preset does
+  not authorize excluding menus, default names or prompts from a patch task.
+- Parse fields and control flow; do not use kana density, short strings,
+  punctuation balance, filename order or same text as proof of type or clicks.
+- Keep distinct branches and original occurrences. Resolve name slots for a
+  reading view only; preserve original macros and IDs for a patch handoff.
+- Preserve source wording, spaces and symbols. Diagnose unknown bytes, glyphs
+  and controls from source evidence; do not guess fluent replacements.
+- Source data stays read-only. Use task-owned outputs, obtain external tools
+  separately, never log credentials or bundle game/firmware/key material.
+- Static parsing and isolated CPU checks do not establish game runtime success.
+  Honor runtime restrictions and identify untested paths explicitly.
+
+## Read only what is needed
+
+| Question | Guide |
 |---|---|
-| 引擎或格式 | [引擎与格式索引](references/engines/index.md) |
-| 姓名槽与动态模板 | [动态策略](references/names-and-macros.md#动态策略) |
-| 记录或 ELF / PE 编译剧情 | [脚本结构](references/script-structure.md) |
-| 未决点击与页界 | [边界取证](references/layout.md#边界取证) |
-| 清理或技能修订 | [工作区](references/workspace.md#收尾与维护) |
-| 工具参数 | [脚本索引](scripts/index.md) |
+| Scope, reading TXT or patch-ready records | [Output modes](references/output.md) |
+| Unknown source, version or container | [Identify](references/identify.md), then [archives](references/archives.md) |
+| Record/bytecode/native-call parsing | [Script structure](references/script-structure.md) |
+| Encoding, custom code table or glyph | [Decode](references/decode.md) |
+| Clicks, pages, choices and branches | [Display boundaries](references/layout.md) |
+| Speaker labels and name macros | [Names and macros](references/names-and-macros.md) |
+| Verification and report | [Verification](references/verification.md) |
+| Structured extraction to translation/build | [Handoff](references/handoff.md) |
+| Tools, workspaces and external dependencies | [Workspace](references/workspace.md), [dependencies](references/dependencies.md) |
 
-发行版工具：[格式与脚本](scripts/by-engine.md)、[作品专用脚本](scripts/works.md)、[第三方依赖](references/third-party.md)。
+Tool entry points and their supported contracts are listed in [scripts](scripts/index.md).
